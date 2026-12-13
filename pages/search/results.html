@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Search the Zanzibar University Digital Library catalogue.">
+  <title>Search results — Zanzibar University Digital Library</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700&display=swap">
+
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="results.css">
+</head>
+<body>
+
+  <!-- ============ PAGE LOADER ============ -->
+  <div class="page-loader" id="pageLoader" aria-hidden="true">
+    <div class="page-loader__book">
+      <div class="page-loader__page page-loader__page--left"></div>
+      <div class="page-loader__page page-loader__page--right"></div>
+      <div class="page-loader__spine"></div>
+    </div>
+    <p class="page-loader__label">Opening the library…</p>
+  </div>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand__mark">
+          <img class="brand__logo" src="../../assets/logo.png" alt=""
+               onerror="this.style.display='none';this.parentNode.classList.add('brand__mark--fallback');">
+          <svg class="brand__logo-fallback" width="30" height="30" viewBox="0 0 34 34" fill="none">
+            <path d="M4 6.5c0-1.1.9-2 2-2h10v25H6a2 2 0 0 1-2-2V6.5Z" fill="currentColor" opacity=".95"/>
+            <path d="M16 4.5h10a2 2 0 0 1 2 2v21a2 2 0 0 1-2 2H16v-25Z" fill="currentColor" opacity=".55"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">Zanzibar University</span>
+          <span class="brand__tagline">Digital Library</span>
+        </span>
+      </a>
+
+      <div class="site-header__actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button class="lang-toggle__btn is-active" type="button" data-lang="en" aria-pressed="true">EN</button>
+          <button class="lang-toggle__btn" type="button" data-lang="sw" aria-pressed="false">SW</button>
+        </div>
+
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg class="icon icon--moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+          </svg>
+          <svg class="icon icon--sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+          </svg>
+        </button>
+
+        <button class="menu-toggle" type="button" data-menu-btn aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
+          <span class="menu-toggle__bar"></span>
+          <span class="menu-toggle__bar"></span>
+          <span class="menu-toggle__bar"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ HAMBURGER PANEL ============ -->
+  <div class="menu-backdrop" id="menuBackdrop" hidden></div>
+  <aside class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <header class="mobile-menu__header">
+      <span class="mobile-menu__brand">Zanzibar University</span>
+      <button class="menu-close" type="button" data-menu-close aria-label="Close menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="m6 6 12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="lang-toggle" role="group" aria-label="Language" style="align-self:flex-start;margin-bottom:var(--sp-4);">
+      <button class="lang-toggle__btn is-active" type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button class="lang-toggle__btn" type="button" data-lang="sw" aria-pressed="false">SW</button>
+    </div>
+
+    <ul class="mobile-menu__list">
+      <li><a href="../../index.html"><span class="mobile-menu__index">01</span> <span data-i18n="nav.home">Home</span></a></li>
+      <li><a href="../study/study.html"><span class="mobile-menu__index">02</span> <span data-i18n="nav.study">Study with AI</span></a></li>
+      <li><a href="../about/about.html"><span class="mobile-menu__index">03</span> <span data-i18n="nav.about">About Library</span></a></li>
+      <li><a href="../contact/contact.html"><span class="mobile-menu__index">04</span> <span data-i18n="nav.contact">Contact</span></a></li>
+    </ul>
+
+    <div class="mobile-menu__foot">
+      <a class="admin-link" href="../admin/login.html">
+        <span class="admin-link__icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </span>
+        <span class="admin-link__label">Admin</span>
+        <svg class="admin-link__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M9 6l6 6-6 6"/>
+        </svg>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main>
+
+    <!-- HERO -->
+    <section class="rs-hero">
+      <div class="container">
+        <a class="rs-back" href="../../index.html">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 6l-6 6 6 6"/>
+          </svg>
+          <span data-i18n="results.back">Back to home</span>
+        </a>
+
+        <h1 class="rs-hero__title" id="rsHeroTitle" data-i18n="results.title">Search results</h1>
+        <p class="rs-hero__sub" id="rsHeroSub" data-i18n="results.sub">Find books across the catalogue.</p>
+
+        <form class="rs-search" id="rsSearch" role="search" autocomplete="off">
+          <svg class="rs-search__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+          </svg>
+          <input
+            class="rs-search__input"
+            id="rsSearchInput"
+            type="search"
+            name="q"
+            placeholder="Search by title, author, ISBN, subject…"
+            data-i18n-placeholder="results.searchPlaceholder">
+          <select class="rs-search__select" id="rsSearchField" aria-label="Search field">
+            <option value="all" data-i18n="search.allFields">All fields</option>
+            <option value="title" data-i18n="search.title">Title</option>
+            <option value="author" data-i18n="search.author">Author</option>
+            <option value="isbn" data-i18n="search.isbn">ISBN</option>
+            <option value="subject" data-i18n="search.subject">Subject</option>
+            <option value="publisher" data-i18n="search.publisher">Publisher</option>
+            <option value="year" data-i18n="search.year">Publication year</option>
+            <option value="keywords" data-i18n="search.keywords">Keywords</option>
+          </select>
+          <button class="rs-search__btn" type="submit">
+            <span data-i18n="search.button">Search</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- BODY -->
+    <section class="rs-body">
+      <div class="container rs-layout">
+
+        <!-- SIDEBAR FILTERS -->
+        <aside class="rs-filters" aria-label="Filters">
+          <div class="rs-filters__head">
+            <h2 class="rs-filters__title" data-i18n="results.filters">Filters</h2>
+            <button class="rs-filters__clear" type="button" id="rsClearAll" data-i18n="results.clearAll">Clear all</button>
+          </div>
+
+          <div class="rs-filter">
+            <label class="rs-filter__label" for="rsCategory" data-i18n="results.category">Category</label>
+            <select class="rs-filter__select" id="rsCategory">
+              <option value="" data-i18n="search.allCategories">All categories</option>
+            </select>
+          </div>
+
+          <div class="rs-filter">
+            <label class="rs-filter__label" for="rsAvailability" data-i18n="results.availability">Availability</label>
+            <select class="rs-filter__select" id="rsAvailability">
+              <option value="" data-i18n="books.allAvailability">All availability</option>
+              <option value="available" data-i18n="books.available">Available</option>
+              <option value="loan" data-i18n="books.onLoan">On loan</option>
+            </select>
+          </div>
+
+          <div class="rs-filter">
+            <label class="rs-filter__label" for="rsSort" data-i18n="results.sortBy">Sort by</label>
+            <select class="rs-filter__select" id="rsSort">
+              <option value="relevance" data-i18n="books.sortRecent">Relevance</option>
+              <option value="title" data-i18n="books.sortTitle">Title (A–Z)</option>
+              <option value="author" data-i18n="books.sortAuthor">Author (A–Z)</option>
+              <option value="year" data-i18n="books.sortYear">Year (newest)</option>
+            </select>
+          </div>
+        </aside>
+
+        <!-- RESULTS AREA -->
+        <div class="rs-content">
+
+          <!-- Toolbar -->
+          <div class="rs-toolbar">
+            <div class="rs-toolbar__left">
+              <span class="rs-count" id="rsCount">—</span>
+              <div class="rs-chips" id="rsActiveFilters"></div>
+            </div>
+            <div class="rs-toolbar__right">
+              <div class="rs-view" role="group" aria-label="View mode">
+                <button class="rs-view__btn is-active" type="button" data-view="grid" aria-label="Grid view">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1"/>
+                  </svg>
+                </button>
+                <button class="rs-view__btn" type="button" data-view="list" aria-label="List view">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M8 6h13M8 12h13M8 18h13"/>
+                    <circle cx="3.5" cy="6" r="1"/>
+                    <circle cx="3.5" cy="12" r="1"/>
+                    <circle cx="3.5" cy="18" r="1"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid -->
+          <div class="rs-grid" id="rsGrid" aria-live="polite"></div>
+
+          <!-- Empty state -->
+          <div class="rs-empty" id="rsEmpty" hidden>
+            <div class="rs-empty__icon" aria-hidden="true">
+              <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="m20 20-3.5-3.5"/>
+              </svg>
+            </div>
+            <h2 class="rs-empty__title" data-i18n="results.emptyTitle">No results found</h2>
+            <p class="rs-empty__desc" id="rsEmptyDesc" data-i18n="results.emptyDesc">
+              Try a different keyword, or clear the filters.
+            </p>
+            <div class="rs-empty__actions">
+              <button class="btn btn--accent" type="button" id="rsEmptyClear" data-i18n="results.clearAll">Clear filters</button>
+              <a class="btn btn--outline" href="../../index.html" data-i18n="results.back">Back to home</a>
+            </div>
+          </div>
+
+          <!-- Pagination -->
+          <nav class="rs-pagination" id="rsPagination" aria-label="Pagination" hidden></nav>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ BOOK DETAIL DRAWER ============ -->
+  <div class="bk-drawer" id="bkDrawer" hidden aria-hidden="true">
+    <div class="bk-drawer__backdrop" data-drawer-close></div>
+    <aside class="bk-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
+      <button class="bk-drawer__close" type="button" data-drawer-close aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="m6 6 12 12M18 6 6 18"/>
+        </svg>
+      </button>
+
+      <div class="bk-drawer__cover" id="bkCover"></div>
+
+      <div class="bk-drawer__body">
+        <span class="bk-drawer__eyebrow" id="bkCategory">—</span>
+        <h2 class="bk-drawer__title" id="bkTitle">—</h2>
+        <p class="bk-drawer__author" id="bkAuthor">—</p>
+
+        <p class="bk-drawer__summary" id="bkSummary">—</p>
+
+        <dl class="bk-drawer__meta">
+          <div><dt data-i18n="books.fieldPublisher">Publisher</dt><dd id="bkPublisher">—</dd></div>
+          <div><dt data-i18n="books.fieldYear">Publication year</dt><dd id="bkYear">—</dd></div>
+          <div><dt data-i18n="books.fieldIsbn">ISBN</dt><dd id="bkIsbn" class="mono">—</dd></div>
+          <div><dt data-i18n="books.colStatus">Status</dt><dd><span id="bkStatus" class="badge">—</span></dd></div>
+        </dl>
+
+        <div class="bk-drawer__tags" id="bkTags"></div>
+
+        <div class="bk-drawer__actions">
+          <a class="btn btn--accent" id="bkStudy" href="#">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>
+              <circle cx="12" cy="12" r="4"/>
+            </svg>
+            <span data-i18n="results.studyThis">Study this book</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div>
+        <strong>Zanzibar University Digital Library</strong>
+        <p>© <span id="yearNow"></span> · Zanzibar University</p>
+      </div>
+      <nav class="site-footer__nav">
+        <div>
+          <h3 data-i18n="footer.explore">Explore</h3>
+          <ul>
+            <li><a href="../../index.html" data-i18n="nav.home">Home</a></li>
+            <li><a href="../study/study.html" data-i18n="nav.study">Study with AI</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 data-i18n="footer.library">Library</h3>
+          <ul>
+            <li><a href="../about/about.html" data-i18n="nav.about">About</a></li>
+            <li><a href="../contact/contact.html" data-i18n="nav.contact">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 data-i18n="footer.staff">Staff</h3>
+          <ul>
+            <li><a href="../admin/login.html" data-i18n="footer.adminSignIn">Admin sign in</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- ============ SCRIPTS ============ -->
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/mock-data.js"></script>
+  <script src="../../js/books.js"></script>
+  <script src="../../js/language.js"></script>
+  <script src="../../js/menu.js"></script>
+  <script src="../../js/loader.js"></script>
+  <script src="results.js"></script>
+</body>
+</html>

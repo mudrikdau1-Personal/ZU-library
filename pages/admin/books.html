@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Book management — Zanzibar University Digital Library">
+  <title>Book management — Zanzibar University Digital Library</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700&display=swap">
+
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="books.css">
+</head>
+<body class="dash-body">
+
+  <!-- ============ PAGE LOADER ============ -->
+  <div class="page-loader" id="pageLoader" aria-hidden="true">
+    <div class="page-loader__book">
+      <div class="page-loader__page page-loader__page--left"></div>
+      <div class="page-loader__page page-loader__page--right"></div>
+      <div class="page-loader__spine"></div>
+    </div>
+    <p class="page-loader__label">Opening the library…</p>
+  </div>
+
+  <!-- ============ LAYOUT ============ -->
+  <div class="dash-layout" id="dashLayout">
+
+    <!-- SIDEBAR -->
+    <aside class="dash-sidebar" id="dashSidebar" aria-label="Admin navigation">
+      <div class="dash-sidebar__head">
+        <a class="dash-brand" href="dashboard.html">
+          <span class="dash-brand__mark">
+            <img class="dash-brand__logo" src="../../assets/logo.png" alt=""
+                 onerror="this.style.display='none';this.parentNode.classList.add('dash-brand__mark--fallback');">
+            <svg class="dash-brand__logo-fallback" width="26" height="26" viewBox="0 0 34 34" fill="none">
+              <path d="M4 6.5c0-1.1.9-2 2-2h10v25H6a2 2 0 0 1-2-2V6.5Z" fill="currentColor" opacity=".95"/>
+              <path d="M16 4.5h10a2 2 0 0 1 2 2v21a2 2 0 0 1-2 2H16v-25Z" fill="currentColor" opacity=".55"/>
+            </svg>
+          </span>
+          <span class="dash-brand__text">
+            <span class="dash-brand__name">Zanzibar University</span>
+            <span class="dash-brand__role" data-i18n="admin.roleAdmin">Admin panel</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="dash-nav" aria-label="Admin menu">
+        <a class="dash-nav__item" href="dashboard.html">
+          <span class="dash-nav__icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+              <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+              <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+            </svg>
+          </span>
+          <span class="dash-nav__label" data-i18n="admin.navDashboard">Dashboard</span>
+        </a>
+
+        <a class="dash-nav__item is-active" href="books.html">
+          <span class="dash-nav__icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M2 5h8a4 4 0 0 1 4 4v10a3 3 0 0 0-3-3H2zM22 5h-8a4 4 0 0 0-4 4v10a3 3 0 0 1 3-3h9z"/>
+            </svg>
+          </span>
+          <span class="dash-nav__label" data-i18n="admin.navBooks">Book management</span>
+        </a>
+
+         <a class="dash-nav__item" href="messages.html">
+  <span class="dash-nav__icon">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <rect x="3" y="5" width="18" height="14" rx="2"/>
+      <path d="m3 7 9 6 9-6"/>
+    </svg>
+  </span>
+  <span class="dash-nav__label" data-i18n="admin.navMessages">Messages</span>
+  <span class="dash-nav__badge" id="msgBadge" hidden>0</span>
+</a>
+
+       <a class="dash-nav__item" href="reports.html">
+  <span class="dash-nav__icon">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <path d="M3 3v18h18"/>
+      <path d="m7 14 4-4 3 3 5-6"/>
+    </svg>
+  </span>
+  <span class="dash-nav__label" data-i18n="admin.navReports">Reports</span>
+</a>
+
+       <a class="dash-nav__item" href="settings.html">
+  <span class="dash-nav__icon">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>
+    </svg>
+  </span>
+  <span class="dash-nav__label" data-i18n="admin.navSettings">Settings</span>
+</a>
+      </nav>
+
+      <div class="dash-sidebar__foot">
+        <button class="dash-nav__item dash-nav__item--signout" type="button" id="logoutBtn">
+          <span class="dash-nav__icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <path d="M16 17l5-5-5-5"/>
+              <path d="M21 12H9"/>
+            </svg>
+          </span>
+          <span class="dash-nav__label" data-i18n="admin.logout">Sign out</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="dash-sidebar-backdrop" id="dashSidebarBackdrop" hidden></div>
+
+    <!-- MAIN -->
+    <div class="dash-main">
+
+      <!-- TOPBAR -->
+      <header class="dash-topbar">
+        <button class="dash-toggle" type="button" id="sidebarToggle" aria-expanded="true" aria-controls="dashSidebar" aria-label="Toggle menu">
+          <svg class="dash-toggle__collapse" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="m15 6-6 6 6 6"/>
+            <path d="M20 4v16"/>
+          </svg>
+          <svg class="dash-toggle__expand" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" hidden>
+            <path d="m9 6 6 6-6 6"/>
+            <path d="M4 4v16"/>
+          </svg>
+        </button>
+
+        <div class="dash-welcome">
+          <h1 class="dash-welcome__title" data-i18n="admin.booksTitle">Book management</h1>
+          <p class="dash-welcome__sub" data-i18n="admin.booksSub">Add, edit and remove books from the catalogue.</p>
+        </div>
+
+        <div class="dash-topbar__right">
+          <div class="dash-clock">
+            <span class="dash-clock__time" id="dashClockTime">--:--:--</span>
+            <span class="dash-clock__date" id="dashClockDate">—</span>
+          </div>
+
+          <div class="lang-toggle" role="group" aria-label="Language">
+            <button class="lang-toggle__btn is-active" type="button" data-lang="en">EN</button>
+            <button class="lang-toggle__btn" type="button" data-lang="sw">SW</button>
+          </div>
+
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+            <svg class="icon icon--moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+            </svg>
+            <svg class="icon icon--sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+            </svg>
+          </button>
+
+          <div class="dash-user" aria-label="Signed in user">
+            <div class="dash-user__avatar" id="dashUserAvatar">A</div>
+            <div class="dash-user__meta">
+              <span class="dash-user__label" data-i18n="admin.signedInAs">Signed in as</span>
+              <span class="dash-user__email" id="dashUserEmail">—</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTENT -->
+      <main class="dash-content">
+
+        <!-- Stats strip -->
+        <section class="bm-stats" aria-label="Book statistics">
+          <div class="bm-stat">
+            <span class="bm-stat__label" data-i18n="books.totalTitles">Total titles</span>
+            <span class="bm-stat__value" id="bmStatTitles">—</span>
+          </div>
+          <div class="bm-stat">
+            <span class="bm-stat__label" data-i18n="books.totalCopies">Recently Added</span>
+            <span class="bm-stat__value" id="bmStatCopies">—</span>
+          </div>
+          <div class="bm-stat">
+            <span class="bm-stat__label" data-i18n="books.availableNow">Available now</span>
+            <span class="bm-stat__value" id="bmStatAvailable">—</span>
+          </div>
+          <div class="bm-stat">
+            <span class="bm-stat__label" data-i18n="books.onLoan">Total Categories</span>
+            <span class="bm-stat__value" id="bmStatLoans">—</span>
+          </div>
+        </section>
+
+        <!-- Toolbar -->
+        <section class="bm-toolbar">
+          <div class="bm-search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m20 20-3.5-3.5"/>
+            </svg>
+            <input
+              class="bm-search__input"
+              id="bmSearch"
+              type="search"
+              placeholder="Search by title, author, ISBN…"
+              data-i18n-placeholder="books.searchPlaceholder">
+          </div>
+
+          <select class="bm-filter" id="bmCategory" aria-label="Category">
+            <option value="" data-i18n="books.allCategories">All categories</option>
+          </select>
+
+          <select class="bm-filter" id="bmAvailability" aria-label="Availability">
+            <option value="" data-i18n="books.allAvailability">All availability</option>
+            <option value="available" data-i18n="books.available">Available</option>
+            <option value="loan" data-i18n="books.onLoan">Total Categories</option>
+          </select>
+
+          <select class="bm-filter" id="bmSort" aria-label="Sort">
+            <option value="recent" data-i18n="books.sortRecent">Recently added</option>
+            <option value="title" data-i18n="books.sortTitle">Title (A–Z)</option>
+            <option value="author" data-i18n="books.sortAuthor">Author (A–Z)</option>
+            <option value="year" data-i18n="books.sortYear">Year (newest)</option>
+          </select>
+
+          <button class="btn btn--accent bm-add" type="button" id="addBookBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span data-i18n="books.addBook">Add book</span>
+          </button>
+        </section>
+
+        <!-- Table -->
+        <section class="bm-table-wrap">
+          <div class="bm-table__head">
+            <div class="bm-table__title">
+              <h2 data-i18n="books.tableTitle">Catalogue</h2>
+              <span class="bm-table__count" id="bmCount">—</span>
+            </div>
+          </div>
+
+          <div class="bm-table" role="table" aria-label="Books">
+            <div class="bm-table__header" role="row">
+              <span role="columnheader" data-i18n="books.colBook">Book</span>
+              <span role="columnheader" data-i18n="books.colCategory">Category</span>
+              <span role="columnheader" data-i18n="books.colYear">Year</span>
+              <span role="columnheader" data-i18n="books.colPublisher">Publisher</span>
+              <span role="columnheader" data-i18n="books.colStatus">Status</span>
+              <span role="columnheader" class="bm-table__actions-col" data-i18n="books.colActions">Actions</span>
+            </div>
+            <div class="bm-table__body" id="bmTableBody" role="rowgroup" aria-live="polite"></div>
+          </div>
+
+          <div class="bm-empty" id="bmEmpty" hidden>
+            <div class="bm-empty__art" aria-hidden="true">
+              <div class="bm-empty__book"></div>
+              <div class="bm-empty__book bm-empty__book--2"></div>
+              <div class="bm-empty__book bm-empty__book--3"></div>
+            </div>
+            <h3 class="bm-empty__title" data-i18n="books.emptyTitle">No books found</h3>
+            <p class="bm-empty__desc" data-i18n="books.emptyDesc">Try a different search or filter, or add a new book.</p>
+            <button class="btn btn--accent" type="button" id="emptyAddBtn" data-i18n="books.addBook">Add book</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ============ ADD/EDIT MODAL ============ -->
+  <div class="bm-modal" id="bmModal" hidden aria-hidden="true">
+    <div class="bm-modal__backdrop" data-modal-close></div>
+    <div class="bm-modal__panel" role="dialog" aria-modal="true" aria-labelledby="bmModalTitle">
+      <header class="bm-modal__head">
+        <div>
+          <span class="eyebrow" id="bmModalEyebrow" data-i18n="books.addBook">Add book</span>
+          <h2 class="bm-modal__title" id="bmModalTitle" data-i18n="books.addBookTitle">New book</h2>
+        </div>
+        <button class="bm-modal__close" type="button" data-modal-close aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="m6 6 12 12M18 6 6 18"/>
+          </svg>
+        </button>
+      </header>
+
+      <form class="bm-form" id="bmForm" novalidate>
+        <input type="hidden" id="bmId" name="id">
+
+        <!-- Cover upload -->
+        <div class="bm-form__cover">
+          <label class="cover-drop" id="coverDrop" for="coverInput">
+            <input type="file" id="coverInput" accept="image/*" hidden>
+            <div class="cover-drop__inner" id="coverDropInner">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <path d="M17 8l-5-5-5 5"/>
+                <path d="M12 3v13"/>
+              </svg>
+              <strong data-i18n="books.uploadCover">Upload cover</strong>
+              <span class="cover-drop__hint" data-i18n="books.uploadCoverHint">PNG, JPG — max 2 MB. Or drag & drop.</span>
+            </div>
+            <img class="cover-drop__preview" id="coverPreview" alt="" hidden>
+            <button class="cover-drop__remove" type="button" id="coverRemove" hidden aria-label="Remove cover">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m6 6 12 12M18 6 6 18"/>
+              </svg>
+            </button>
+          </label>
+          <div class="cover-fields">
+            <div class="form-field">
+              <label class="form-label" for="bmTitle" data-i18n="books.fieldTitle">Title</label>
+              <input class="form-input" id="bmTitle" name="title" type="text" required>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="bmAuthor" data-i18n="books.fieldAuthor">Author</label>
+              <input class="form-input" id="bmAuthor" name="author" type="text" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-column form grid -->
+        <div class="bm-form__grid">
+          <div class="form-field">
+            <label class="form-label" for="bmCategory" data-i18n="books.fieldCategory">Category</label>
+            <select class="form-input" id="bmCategoryField" name="category" required></select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="bmPublisher" data-i18n="books.fieldPublisher">Publisher</label>
+            <input class="form-input" id="bmPublisher" name="publisher" type="text">
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="bmYear" data-i18n="books.fieldYear">Publication year</label>
+            <input class="form-input" id="bmYear" name="year" type="number" min="1500" max="2100" placeholder="2024">
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="bmIsbn" data-i18n="books.fieldIsbn">ISBN</label>
+            <input class="form-input" id="bmIsbn" name="isbn" type="text" placeholder="978-…">
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="bmPages" data-i18n="books.fieldPages">Number of pages</label>
+            <input class="form-input" id="bmPages" name="pages" type="number" min="1" placeholder="200">
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="bmEdition" data-i18n="books.fieldEdition">Edition</label>
+            <input class="form-input" id="bmEdition" name="edition" type="text" placeholder="1st">
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="bmEditor" data-i18n="books.fieldEditor">Edited by</label>
+            <input class="form-input" id="bmEditor" name="editor" type="text">
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="bmLanguage" data-i18n="books.fieldLanguage">Language</label>
+            <input class="form-input" id="bmLanguage" name="language" type="text" placeholder="English" value="English">
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="bmTotalCopies" data-i18n="books.fieldTotalCopies">Recently Added</label>
+            <input class="form-input" id="bmTotalCopies" name="totalCopies" type="number" min="1" value="1" required>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="bmAvailableCopies" data-i18n="books.fieldAvailableCopies">Available copies</label>
+            <input class="form-input" id="bmAvailableCopies" name="availableCopies" type="number" min="0" value="1" required>
+          </div>
+        </div>
+
+        <!-- Full-width fields -->
+        <div class="form-field">
+          <label class="form-label" for="bmSummary" data-i18n="books.fieldSummary">Brief summary</label>
+          <textarea class="form-input bm-textarea" id="bmSummary" name="summary" rows="4" placeholder="A short description of the book…"></textarea>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="bmKeywords" data-i18n="books.fieldKeywords">Keywords (comma separated)</label>
+          <input class="form-input" id="bmKeywords" name="keywords" type="text" placeholder="photosynthesis, plants, biology">
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="bmSubjects" data-i18n="books.fieldSubjects">Subjects (comma separated)</label>
+          <input class="form-input" id="bmSubjects" name="subjects" type="text" placeholder="Biology, Botany">
+        </div>
+
+        <div class="bm-form__foot">
+          <button class="btn btn--ghost" type="button" data-modal-close data-i18n="common.cancel">Cancel</button>
+          <button class="btn btn--accent" type="submit" id="bmSubmit" data-i18n="books.saveBook">Save book</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ DETAIL DRAWER ============ -->
+  <div class="bm-drawer" id="bmDrawer" hidden aria-hidden="true">
+    <div class="bm-drawer__backdrop" data-drawer-close></div>
+    <aside class="bm-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="bmDrawerTitle">
+      <button class="bm-drawer__close" type="button" data-drawer-close aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="m6 6 12 12M18 6 6 18"/>
+        </svg>
+      </button>
+
+      <div class="bm-drawer__cover" id="bmDrawerCover"></div>
+
+      <div class="bm-drawer__body">
+        <span class="bm-drawer__eyebrow" id="bmDrawerCategory">—</span>
+        <h2 class="bm-drawer__title" id="bmDrawerTitle">—</h2>
+        <p class="bm-drawer__author" id="bmDrawerAuthor">—</p>
+
+        <p class="bm-drawer__summary" id="bmDrawerSummary"></p>
+
+        <dl class="bm-drawer__meta">
+          <div><dt data-i18n="books.fieldPublisher">Publisher</dt><dd id="bmDrawerPublisher">—</dd></div>
+          <div><dt data-i18n="books.fieldYear">Publication year</dt><dd id="bmDrawerYear">—</dd></div>
+          <div><dt data-i18n="books.fieldIsbn">ISBN</dt><dd id="bmDrawerIsbn" class="mono">—</dd></div>
+          <div><dt data-i18n="books.fieldPages">Number of pages</dt><dd id="bmDrawerPages">—</dd></div>
+          <div><dt data-i18n="books.fieldEdition">Edition</dt><dd id="bmDrawerEdition">—</dd></div>
+          <div><dt data-i18n="books.fieldEditor">Edited by</dt><dd id="bmDrawerEditor">—</dd></div>
+          <div><dt data-i18n="books.fieldLanguage">Language</dt><dd id="bmDrawerLanguage">—</dd></div>
+          <div><dt data-i18n="books.fieldCopies">Copies</dt><dd id="bmDrawerCopies">—</dd></div>
+          <div><dt data-i18n="books.colStatus">Status</dt><dd><span id="bmDrawerStatus" class="badge">—</span></dd></div>
+        </dl>
+
+        <div class="bm-drawer__tags" id="bmDrawerTags"></div>
+
+        <div class="bm-drawer__actions">
+          <button class="btn btn--outline" type="button" id="bmDrawerEdit" data-i18n="common.edit">Edit</button>
+          <button class="btn btn--ghost bm-btn--danger" type="button" id="bmDrawerDelete" data-i18n="common.delete">Delete</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ============ CONFIRM DELETE ============ -->
+  <div class="bm-confirm" id="bmConfirm" hidden aria-hidden="true">
+    <div class="bm-confirm__backdrop" data-confirm-cancel></div>
+    <div class="bm-confirm__panel" role="dialog" aria-modal="true" aria-labelledby="bmConfirmTitle">
+      <div class="bm-confirm__icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M3 6h18"/>
+          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          <path d="M10 11v6M14 11v6"/>
+        </svg>
+      </div>
+      <h2 class="bm-confirm__title" id="bmConfirmTitle" data-i18n="books.confirmTitle">Delete this book?</h2>
+      <p class="bm-confirm__desc" id="bmConfirmDesc" data-i18n="books.confirmDesc">This action cannot be undone.</p>
+      <div class="bm-confirm__actions">
+        <button class="btn btn--ghost" type="button" data-confirm-cancel data-i18n="common.cancel">Cancel</button>
+        <button class="btn btn--accent bm-btn--danger-solid" type="button" id="bmConfirmYes" data-i18n="books.confirmYes">Delete book</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/mock-data.js"></script>
+  <script src="../../js/loader.js"></script>
+  <script src="../../js/language.js"></script>
+  <script src="dashboard.js"></script>
+  <script src="books.js"></script>
+</body>
+</html>

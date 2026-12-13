@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Admin sign in — Zanzibar University Digital Library">
+  <title>Admin sign in — Zanzibar University Digital Library</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700&display=swap">
+
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+
+  <!-- ============ PAGE LOADER ============ -->
+  <div class="page-loader" id="pageLoader" aria-hidden="true">
+    <div class="page-loader__book">
+      <div class="page-loader__page page-loader__page--left"></div>
+      <div class="page-loader__page page-loader__page--right"></div>
+      <div class="page-loader__spine"></div>
+    </div>
+    <p class="page-loader__label">Opening the library…</p>
+  </div>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand__mark">
+          <img class="brand__logo" src="../../assets/logo.png" alt=""
+               onerror="this.style.display='none';this.parentNode.classList.add('brand__mark--fallback');">
+          <svg class="brand__logo-fallback" width="30" height="30" viewBox="0 0 34 34" fill="none">
+            <path d="M4 6.5c0-1.1.9-2 2-2h10v25H6a2 2 0 0 1-2-2V6.5Z" fill="currentColor" opacity=".95"/>
+            <path d="M16 4.5h10a2 2 0 0 1 2 2v21a2 2 0 0 1-2 2H16v-25Z" fill="currentColor" opacity=".55"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">Zanzibar University</span>
+          <span class="brand__tagline">Digital Library</span>
+        </span>
+      </a>
+
+      <div class="site-header__actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button class="lang-toggle__btn is-active" type="button" data-lang="en">EN</button>
+          <button class="lang-toggle__btn" type="button" data-lang="sw">SW</button>
+        </div>
+
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg class="icon icon--moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+          </svg>
+          <svg class="icon icon--sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+          </svg>
+        </button>
+
+        <button class="menu-toggle" type="button" data-menu-btn aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
+          <span class="menu-toggle__bar"></span>
+          <span class="menu-toggle__bar"></span>
+          <span class="menu-toggle__bar"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ HAMBURGER PANEL ============ -->
+  <div class="menu-backdrop" id="menuBackdrop" hidden></div>
+  <aside class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <header class="mobile-menu__header">
+      <span class="mobile-menu__brand">Zanzibar University</span>
+      <button class="menu-close" type="button" data-menu-close aria-label="Close menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="m6 6 12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+    <ul class="mobile-menu__list">
+      <li><a href="../../index.html"><span class="mobile-menu__index">01</span> <span data-i18n="nav.home">Home</span></a></li>
+      <li><a href="../study/study.html"><span class="mobile-menu__index">02</span> <span data-i18n="nav.study">Study with AI</span></a></li>
+      <li><a href="../about/about.html"><span class="mobile-menu__index">03</span> <span data-i18n="nav.about">About Library</span></a></li>
+      <li><a href="../contact/contact.html"><span class="mobile-menu__index">04</span> <span data-i18n="nav.contact">Contact</span></a></li>
+    </ul>
+    <div class="mobile-menu__foot">
+      <a class="admin-link is-active" href="login.html">
+        <span class="admin-link__icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </span>
+        <span class="admin-link__label">Admin</span>
+        <svg class="admin-link__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M9 6l6 6-6 6"/>
+        </svg>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="login-main">
+
+    <div class="login-card" id="loginCard">
+
+      <div class="login-card__crest" aria-hidden="true">
+        <img class="login-card__crest-img" src="../../assets/logo.png" alt=""
+             onerror="this.style.display='none';this.parentNode.classList.add('login-card__crest--fallback');">
+        <svg class="login-card__crest-fallback" width="40" height="40" viewBox="0 0 34 34" fill="none">
+          <path d="M4 6.5c0-1.1.9-2 2-2h10v25H6a2 2 0 0 1-2-2V6.5Z" fill="currentColor" opacity=".95"/>
+          <path d="M16 4.5h10a2 2 0 0 1 2 2v21a2 2 0 0 1-2 2H16v-25Z" fill="currentColor" opacity=".55"/>
+        </svg>
+      </div>
+
+      <h1 class="login-card__title" data-i18n="admin.loginTitle">Admin sign in</h1>
+      <p class="login-card__desc" data-i18n="admin.loginDesc">Reserved for library staff. Enter your credentials to continue.</p>
+
+      <form class="login-form" id="loginForm" novalidate>
+
+        <div class="form-field">
+          <label class="form-label" for="adminEmail" data-i18n="admin.emailLabel">Email address</label>
+          <input class="form-input" id="adminEmail" name="email" type="email" autocomplete="username" required>
+          <span class="form-error" id="emailError"></span>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="adminPassword" data-i18n="admin.passwordLabel">Password</label>
+          <div class="password-wrap">
+            <input class="form-input" id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+            <button class="password-toggle" type="button" id="passwordToggle" aria-label="Show password" data-i18n-aria-label="admin.showPassword">
+              <svg class="pw-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="pw-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" hidden>
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                <path d="M1 1l22 22"/>
+              </svg>
+            </button>
+          </div>
+          <span class="form-error" id="passwordError"></span>
+        </div>
+
+        <div class="login-error" id="loginError" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 8v4M12 16h.01"/>
+          </svg>
+          <span id="loginErrorText" data-i18n="admin.invalidCredentials">Invalid email or password.</span>
+        </div>
+
+        <button class="btn btn--accent btn--lg btn--block login-submit" type="submit" id="loginSubmit">
+          <span data-i18n="admin.signIn">Sign in</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </button>
+
+      </form>
+
+      <div class="login-hint">
+        <strong data-i18n="admin.demoLabel">Demo credentials</strong>
+        <p><span data-i18n="admin.demoEmail">Email:</span> <code>admin@zu.ac.tz</code></p>
+        <p><span data-i18n="admin.demoPassword">Password:</span> <code>admin123</code></p>
+      </div>
+
+      <a class="login-back" href="../../index.html">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 6l-6 6 6 6"/>
+        </svg>
+        <span data-i18n="admin.backHome">Back to library</span>
+      </a>
+
+    </div>
+
+  </main>
+
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/loader.js"></script>
+  <script src="../../js/language.js"></script>
+  <script src="../../js/menu.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>

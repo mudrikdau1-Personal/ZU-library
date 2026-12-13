@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AI Study Assistant — Zanzibar University Digital Library">
+  <title>Study with AI — Zanzibar University Digital Library</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700&display=swap">
+
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+
+  <!-- ============ PAGE LOADER ============ -->
+  <div class="page-loader" id="pageLoader" aria-hidden="true">
+    <div class="page-loader__book">
+      <div class="page-loader__page page-loader__page--left"></div>
+      <div class="page-loader__page page-loader__page--right"></div>
+      <div class="page-loader__spine"></div>
+    </div>
+    <p class="page-loader__label">Opening the library…</p>
+  </div>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand__mark">
+          <img class="brand__logo" src="../../assets/logo.png" alt=""
+               onerror="this.style.display='none';this.parentNode.classList.add('brand__mark--fallback');">
+          <svg class="brand__logo-fallback" width="30" height="30" viewBox="0 0 34 34" fill="none">
+            <path d="M4 6.5c0-1.1.9-2 2-2h10v25H6a2 2 0 0 1-2-2V6.5Z" fill="currentColor" opacity=".95"/>
+            <path d="M16 4.5h10a2 2 0 0 1 2 2v21a2 2 0 0 1-2 2H16v-25Z" fill="currentColor" opacity=".55"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">Zanzibar University</span>
+          <span class="brand__tagline">Digital Library</span>
+        </span>
+      </a>
+
+      <div class="site-header__actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button class="lang-toggle__btn is-active" type="button" data-lang="en">EN</button>
+          <button class="lang-toggle__btn" type="button" data-lang="sw">SW</button>
+        </div>
+
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg class="icon icon--moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+          </svg>
+          <svg class="icon icon--sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+          </svg>
+        </button>
+
+        <button class="menu-toggle" type="button" data-menu-btn aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
+          <span class="menu-toggle__bar"></span>
+          <span class="menu-toggle__bar"></span>
+          <span class="menu-toggle__bar"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ HAMBURGER PANEL ============ -->
+  <div class="menu-backdrop" id="menuBackdrop" hidden></div>
+  <aside class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <header class="mobile-menu__header">
+      <span class="mobile-menu__brand">Zanzibar University</span>
+      <button class="menu-close" type="button" data-menu-close aria-label="Close menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="m6 6 12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+    <ul class="mobile-menu__list">
+      <li><a href="../../index.html"><span class="mobile-menu__index">01</span> <span data-i18n="nav.home">Home</span></a></li>
+      <li><a href="study.html"><span class="mobile-menu__index">02</span> <span data-i18n="nav.study">Study with AI</span></a></li>
+      <li><a href="../about/about.html"><span class="mobile-menu__index">03</span> <span data-i18n="nav.about">About Library</span></a></li>
+      <li><a href="../contact/contact.html"><span class="mobile-menu__index">04</span> <span data-i18n="nav.contact">Contact</span></a></li>
+    </ul>
+    <div class="mobile-menu__foot">
+      <a class="admin-link" href="../admin/login.html">
+        <span class="admin-link__icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </span>
+        <span class="admin-link__label">Admin</span>
+        <svg class="admin-link__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M9 6l6 6-6 6"/>
+        </svg>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="study-page">
+
+    <section class="study-hero">
+      <div class="container">
+        <a class="study-back" href="../../index.html">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 6l-6 6 6 6"/>
+          </svg>
+          <span data-i18n="study.back">Back to home</span>
+        </a>
+        <span class="eyebrow" data-i18n="study.eyebrow">AI Study Assistant</span>
+        <h1 class="study-title" data-i18n="study.title">Study with AI</h1>
+        <p class="study-desc" data-i18n="study.desc">
+          Search a book from the library, upload a document, or paste text. Then ask the assistant to summarise, explain, or generate revision questions.
+        </p>
+      </div>
+    </section>
+
+    <section class="study-body">
+      <div class="container study-layout" id="studyLayout">
+
+        <!-- ==================================================
+             LEFT: source picker (tabs: Search / Upload / Paste)
+             ================================================== -->
+        <div class="study-source" id="studySource">
+
+          <header class="study-source__head">
+            <div class="study-source__title-wrap">
+              <h2 class="study-source__title" data-i18n="study.sourceTitle">Your source</h2>
+              <span class="study-source__meta" id="sourceMeta" data-i18n="study.sourceEmpty">No source loaded</span>
+            </div>
+          </header>
+
+          <!-- Tabs -->
+          <div class="study-tabs" role="tablist" aria-label="Source">
+            <button class="study-tab is-active" type="button" role="tab" aria-selected="true" data-tab="search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <span data-i18n="study.tabSearch">Search a book</span>
+            </button>
+            <button class="study-tab" type="button" role="tab" aria-selected="false" data-tab="upload">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v13"/></svg>
+              <span data-i18n="study.tabUpload">Upload a document</span>
+            </button>
+            <button class="study-tab" type="button" role="tab" aria-selected="false" data-tab="paste">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+              <span data-i18n="study.tabPaste">Paste text</span>
+            </button>
+          </div>
+
+          <!-- Tab: Search a book -->
+          <div class="study-tabpanel is-active" data-tabpanel="search">
+            <div class="study-search">
+              <svg class="study-search__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+              </svg>
+              <input class="study-search__input" id="bookSearchInput" type="search"
+                     placeholder="Search by title, author, subject, ISBN…"
+                     data-i18n-placeholder="study.bookSearchPlaceholder"
+                     autocomplete="off">
+              <span class="study-search__hint" aria-hidden="true">/</span>
+            </div>
+            <div class="study-search__results" id="bookSearchResults" hidden></div>
+            <div class="study-search__empty" id="bookSearchEmpty" hidden>
+              <p data-i18n="study.bookSearchEmpty">No books match your search.</p>
+            </div>
+          </div>
+
+          <!-- Tab: Upload a document -->
+          <div class="study-tabpanel" data-tabpanel="upload">
+            <label class="study-dropzone" id="dropzone" for="docInput">
+              <input type="file" id="docInput" accept=".txt,.md,.csv,.pdf,text/plain,application/pdf" hidden>
+              <div class="study-dropzone__icon" aria-hidden="true">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <path d="M17 8l-5-5-5 5"/>
+                  <path d="M12 3v13"/>
+                </svg>
+              </div>
+              <strong data-i18n="study.dropTitle">Drop a document here, or click to browse</strong>
+              <span data-i18n="study.dropHint">Accepted: PDF, TXT, MD, CSV — max 10 MB</span>
+            </label>
+            <div class="study-filechip" id="fileChip" hidden>
+              <span class="study-filechip__icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+                  <path d="M14 2v6h6"/>
+                </svg>
+              </span>
+              <span class="study-filechip__name" id="fileChipName">document</span>
+              <span class="study-filechip__size" id="fileChipSize"></span>
+              <button class="study-filechip__remove" type="button" id="fileRemoveBtn" aria-label="Remove file">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg>
+              </button>
+            </div>
+            <div class="study-upload-status" id="uploadStatus" hidden></div>
+          </div>
+
+          <!-- Tab: Paste text -->
+          <div class="study-tabpanel" data-tabpanel="paste">
+            <textarea
+              class="study-source__textarea"
+              id="sourceText"
+              placeholder="Paste a chapter, article excerpt, or your own notes here…"
+              data-i18n-placeholder="study.sourcePlaceholder"></textarea>
+            <div class="study-source__paste-foot">
+              <span class="study-source__count" id="sourceCount">0 chars</span>
+              <div class="study-source__actions">
+                <button class="btn btn--ghost btn--sm" type="button" id="loadExampleBtn" data-i18n="study.loadExample">Load example</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="clearSourceBtn" data-i18n="study.clear">Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer for source panel -->
+          <div class="study-source__foot">
+            <span class="study-source__label" id="currentSourceLabel" data-i18n="study.noSourceSelected">No source selected</span>
+            <button class="btn btn--accent btn--sm" type="button" id="useSourceBtn" disabled data-i18n="study.useText">Use this text</button>
+          </div>
+        </div>
+
+        <!-- ==================================================
+             RIGHT: chat
+             ================================================== -->
+        <div class="study-chat" id="studyChat">
+          <header class="study-chat__head">
+            <div class="study-chat__avatar" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>
+                <circle cx="12" cy="12" r="4"/>
+              </svg>
+            </div>
+            <div class="study-chat__titles">
+              <h2 class="study-chat__title" data-i18n="study.chatTitle">Study assistant</h2>
+              <p class="study-chat__status" id="chatStatus" data-i18n="study.chatStatusWaiting">Waiting for your source</p>
+            </div>
+            <div class="study-chat__actions">
+              <button class="study-chat__icon-btn" type="button" id="clearChatBtn" title="Clear chat" aria-label="Clear chat">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                </svg>
+              </button>
+              <button class="study-chat__icon-btn" type="button" id="fullscreenBtn" title="Full screen" aria-label="Full screen">
+                <svg class="icon icon--expand" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>
+                </svg>
+                <svg class="icon icon--shrink" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" hidden>
+                  <path d="M3 8h3a2 2 0 0 0 2-2V3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M21 16h-3a2 2 0 0 0-2 2v3"/>
+                </svg>
+              </button>
+            </div>
+          </header>
+
+          <div class="study-chat__thread" id="chatThread" aria-live="polite">
+            <!-- Welcome message injected by JS -->
+          </div>
+
+          <div class="study-chat__quick" id="quickActions">
+            <button class="quick-chip" type="button" data-action="summarise" data-i18n="study.actionSummarise">Summarise</button>
+            <button class="quick-chip" type="button" data-action="explain" data-i18n="study.actionExplain">Explain</button>
+            <button class="quick-chip" type="button" data-action="questions" data-i18n="study.actionQuestions">Revision questions</button>
+            <button class="quick-chip" type="button" data-action="translate" data-i18n="study.actionTranslate">Translate to Kiswahili</button>
+          </div>
+
+          <form class="study-chat__form" id="chatForm">
+            <input
+              class="study-chat__input"
+              id="chatInput"
+              type="text"
+              placeholder="Ask a question about your source…"
+              data-i18n-placeholder="study.chatPlaceholder"
+              disabled
+              autocomplete="off">
+            <button class="study-chat__send" type="submit" id="chatSend" aria-label="Send" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M22 2 11 13"/>
+                <path d="M22 2 15 22l-4-9-9-4 20-7z"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div>
+        <strong>Zanzibar University Digital Library</strong>
+        <p>© <span id="yearNow"></span> · Zanzibar University</p>
+      </div>
+      <nav class="site-footer__nav">
+        <div>
+          <h3 data-i18n="footer.explore">Explore</h3>
+          <ul>
+            <li><a href="../../index.html" data-i18n="nav.home">Home</a></li>
+            <li><a href="study.html" data-i18n="nav.study">Study with AI</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 data-i18n="footer.library">Library</h3>
+          <ul>
+            <li><a href="../about/about.html" data-i18n="nav.about">About</a></li>
+            <li><a href="../contact/contact.html" data-i18n="nav.contact">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 data-i18n="footer.staff">Staff</h3>
+          <ul>
+            <li><a href="../admin/login.html" data-i18n="footer.adminSignIn">Admin sign in</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- ============ SCRIPTS ============ -->
+  <script src="../../js/storage.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/mock-data.js"></script>
+  <script src="../../js/books.js"></script>
+  <script src="../../js/loader.js"></script>
+  <script src="../../js/language.js"></script>
+  <script src="../../js/menu.js"></script>
+  <script src="study.js"></script>
+</body>
+</html>
