@@ -14,6 +14,145 @@
   <link rel="stylesheet" href="../../css/global.css">
   <link rel="stylesheet" href="../../css/components.css">
   <link rel="stylesheet" href="contact.css">
+
+  <!-- ============================================================
+       CHATBOT STYLES — inline
+       ============================================================ -->
+  <style>
+    .cb-launcher {
+      position: fixed !important;
+      bottom: 24px !important;
+      right: 24px !important;
+      z-index: 99999 !important;
+      width: 62px !important;
+      height: 62px !important;
+      border-radius: 50% !important;
+      background: #FFFFFF !important;
+      border: 2px solid #147C4A !important;
+      box-shadow: 0 10px 30px rgba(6,46,27,0.28) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+    .cb-launcher:hover { box-shadow: 0 16px 40px rgba(6,46,27,0.32) !important; }
+    .cb-launcher__logo { width: 42px; height: 42px; object-fit: contain; display: block; pointer-events: none; }
+    .cb-launcher__pulse {
+      position: absolute;
+      top: 6px; right: 6px;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #C9A227;
+    }
+    .cb-panel {
+      position: fixed !important;
+      bottom: 100px !important;
+      right: 24px !important;
+      z-index: 99998 !important;
+      width: 380px;
+      max-width: calc(100vw - 32px);
+      height: 540px;
+      max-height: calc(100vh - 130px);
+      background: #FFFFFF;
+      border: 1px solid #E1E6E4;
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(6,46,27,0.28);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      font-family: "Inter", system-ui, sans-serif;
+    }
+    .cb-panel.is-open { display: flex !important; }
+    .cb-head {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px;
+      background: #0F6B3E; color: #FFFFFF;
+      flex-shrink: 0;
+    }
+    .cb-head__avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(255,255,255,0.18);
+      border: 2px solid rgba(255,255,255,0.5);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; flex-shrink: 0;
+    }
+    .cb-head__avatar img { width: 32px; height: 32px; object-fit: contain; }
+    .cb-head__info { flex: 1; min-width: 0; }
+    .cb-head__title { font-family: "Fraunces", Georgia, serif; font-size: 14px; font-weight: 600; line-height: 1.2; }
+    .cb-head__status { font-size: 11px; opacity: 0.88; margin-top: 2px; display: flex; align-items: center; gap: 5px; }
+    .cb-head__status::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%;
+      background: #7BE0A1; box-shadow: 0 0 6px #7BE0A1;
+    }
+    .cb-head__close {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: transparent; border: 0; color: #FFFFFF;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .cb-head__close:hover { background: rgba(255,255,255,0.15); }
+    .cb-head__del {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: transparent; border: 0; color: #FFFFFF;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .cb-head__del:hover { background: rgba(255,80,80,0.25); }
+    .cb-body {
+      flex: 1; overflow-y: auto; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      background: #F7F9F8;
+    }
+    .cb-msg { display: flex; gap: 8px; max-width: 88%; }
+    .cb-msg--bot { align-self: flex-start; }
+    .cb-msg--user { align-self: flex-end; flex-direction: row-reverse; }
+    .cb-msg__avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; overflow: hidden;
+      font-size: 9px; font-weight: 700;
+    }
+    .cb-msg--bot .cb-msg__avatar { background: #E4F3EA; color: #0F6B3E; }
+    .cb-msg--bot .cb-msg__avatar img { width: 22px; height: 22px; object-fit: contain; }
+    .cb-msg--user .cb-msg__avatar { background: #0F6B3E; color: #FFFFFF; }
+    .cb-msg__bubble {
+      padding: 9px 13px; border-radius: 8px;
+      font-size: 13px; line-height: 1.55;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .cb-msg--bot .cb-msg__bubble { background: #EEF3F0; color: #0B1512; border-top-left-radius: 3px; }
+    .cb-msg--user .cb-msg__bubble { background: #0F6B3E; color: #FFFFFF; border-top-right-radius: 3px; }
+    .cb-typing { display: inline-flex; gap: 4px; padding: 4px 0; }
+    .cb-typing span { width: 6px; height: 6px; border-radius: 50%; background: #6A7572; }
+    .cb-form {
+      display: flex; gap: 8px; padding: 12px 16px;
+      border-top: 1px solid #E1E6E4;
+      background: #FFFFFF;
+      flex-shrink: 0;
+    }
+    .cb-form input {
+      flex: 1; border: 1px solid #E1E6E4; border-radius: 8px;
+      padding: 9px 12px; font-size: 13px; font-family: inherit;
+      background: #FFFFFF; color: #0B1512; min-width: 0; outline: none;
+    }
+    .cb-form input:focus { border-color: #1E8F57; box-shadow: 0 0 0 3px rgba(30,143,87,0.2); }
+    .cb-form button {
+      width: 40px; height: 40px; border-radius: 8px;
+      background: #0F6B3E; color: #FFFFFF; border: 0; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; opacity: 0.5;
+    }
+    .cb-form button.is-active { opacity: 1; }
+    .cb-form button:hover.is-active { background: #0A4A2A; }
+    @media (max-width: 480px) {
+      .cb-launcher { width: 56px !important; height: 56px !important; bottom: 16px !important; right: 16px !important; }
+      .cb-launcher__logo { width: 38px; height: 38px; }
+      .cb-panel { bottom: 82px !important; right: 16px !important; left: 16px !important; width: auto !important; height: calc(100vh - 110px); }
+    }
+  </style>
 </head>
 <body>
 
@@ -331,6 +470,78 @@
               Admin accounts are issued by the library office. Contact us at library@zu.ac.tz and the team will arrange access.
             </div>
           </details>
+
+          <!-- NEW FAQ ITEMS -->
+
+          <details class="faq-item">
+            <summary class="faq-item__question">
+              <span data-i18n="contact.faq6Q">Can I book a study room?</span>
+              <span class="faq-item__chev" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M6 9l6 6 6-6"/>
+                </svg>
+              </span>
+            </summary>
+            <div class="faq-item__answer" data-i18n="contact.faq6A">
+              Yes. Group study rooms can be booked at the front desk on arrival or by phone during opening hours. Bring your university ID — rooms are reserved for up to 3 hours per group per day.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__question">
+              <span data-i18n="contact.faq7Q">Is printing and scanning available?</span>
+              <span class="faq-item__chev" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M6 9l6 6 6-6"/>
+                </svg>
+              </span>
+            </summary>
+            <div class="faq-item__answer" data-i18n="contact.faq7A">
+              Yes. Printing, photocopying and scanning are available near the reading area. Staff will help you with page limits and payment — bring small change or your student card.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__question">
+              <span data-i18n="contact.faq8Q">Can I renew a borrowed book?</span>
+              <span class="faq-item__chev" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M6 9l6 6 6-6"/>
+                </svg>
+              </span>
+            </summary>
+            <div class="faq-item__answer" data-i18n="contact.faq8A">
+              Yes, if the book is not reserved by another reader. Visit the front desk or email library@zu.ac.tz before the return date. Each item can usually be renewed once for another loan period.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__question">
+              <span data-i18n="contact.faq9Q">What happens if I lose my library card?</span>
+              <span class="faq-item__chev" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M6 9l6 6 6-6"/>
+                </svg>
+              </span>
+            </summary>
+            <div class="faq-item__answer" data-i18n="contact.faq9A">
+              Report it immediately to the library office so we can freeze the account. A replacement card can be issued by the university ID office — bring your student or staff number.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__question">
+              <span data-i18n="contact.faq10Q">Can I suggest a book for the library to buy?</span>
+              <span class="faq-item__chev" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M6 9l6 6 6-6"/>
+                </svg>
+              </span>
+            </summary>
+            <div class="faq-item__answer" data-i18n="contact.faq10A">
+              Yes — we welcome recommendations. Send the title, author and ISBN to library@zu.ac.tz, or use the Contact form on this page. Recommendations are reviewed by library staff each month.
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -375,5 +586,214 @@
   <script src="../../js/language.js"></script>
   <script src="../../js/menu.js"></script>
   <script src="contact.js"></script>
+
+  <!-- ============================================================
+       CHATBOT — HTML + inline JS
+       ============================================================ -->
+  <button
+    id="cbLauncher"
+    type="button"
+    aria-label="Open help chat"
+    onclick="document.getElementById('cbPanel').style.display = (document.getElementById('cbPanel').style.display === 'flex' ? 'none' : 'flex');"
+    style="position:fixed!important;bottom:24px!important;right:24px!important;z-index:99999!important;width:62px!important;height:62px!important;border-radius:50%!important;background:#FFFFFF!important;border:2px solid #147C4A!important;box-shadow:0 10px 30px rgba(6,46,27,0.28)!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;padding:0!important;overflow:hidden!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;"
+  >
+    <img src="../../assets/logo.png" alt="" style="width:42px;height:42px;object-fit:contain;display:block;pointer-events:none;">
+  </button>
+
+  <div
+    id="cbPanel"
+    role="dialog"
+    aria-label="Help chat"
+    style="position:fixed!important;bottom:100px!important;right:24px!important;z-index:99998!important;width:380px;max-width:calc(100vw - 32px);height:540px;max-height:calc(100vh - 130px);background:#FFFFFF!important;border:1px solid #E1E6E4!important;border-radius:14px!important;box-shadow:0 18px 40px rgba(6,46,27,0.28)!important;display:none;flex-direction:column;overflow:hidden;font-family:Inter,system-ui,sans-serif;"
+  >
+    <div class="cb-head">
+      <div class="cb-head__avatar"><img src="../../assets/logo.png" alt=""></div>
+      <div class="cb-head__info">
+        <div class="cb-head__title">Library help</div>
+        <div class="cb-head__status">Online · replies instantly</div>
+      </div>
+      <button id="cbDel" type="button" aria-label="Clear chat" title="Clear chat" class="cb-head__del">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+        </svg>
+      </button>
+      <button type="button" aria-label="Close chat" class="cb-head__close"
+              onclick="document.getElementById('cbPanel').style.display='none';">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m6 6 12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </div>
+    <div id="cbBody" class="cb-body"></div>
+    <form id="cbForm" class="cb-form">
+      <input id="cbInput" type="text" autocomplete="off" placeholder="Ask me anything about the library…">
+      <button id="cbSend" type="submit" aria-label="Send">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 2 11 13"/>
+          <path d="M22 2 15 22l-4-9-9-4 20-7z"/>
+        </svg>
+      </button>
+    </form>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var LANG_KEY = "zu_lang";
+      function getLang() {
+        try { return localStorage.getItem(LANG_KEY) === "sw" ? "sw" : "en"; }
+        catch (e) { return "en"; }
+      }
+      function txt(en, sw) { return getLang() === "sw" ? sw : en; }
+
+      var KB = [
+        { k: ["hello","hi","hey","habari","mambo","hujambo","start"],
+          en: "Hello! I'm the Zanzibar University Library assistant. Ask me about opening hours, borrowing, finding a book, the AI Study Assistant, or contacting the library.",
+          sw: "Habari! Mimi ni msaidizi wa Maktaba ya Chuo Kikuu cha Zanzibar. Niulize kuhusu saa za kufungua, ukopaji, kutafuta kitabu, Msaidizi wa Masomo wa AI, au kuwasiliana na maktaba." },
+        { k: ["hours","open","close","time","saa","kufungua","kufunga","muda"],
+          en: "Opening hours:\n• Mon – Fri: 08:00 – 20:00\n• Sat: 09:00 – 16:00\n• Sun: Closed\n\nThe digital library and AI Study Assistant are available 24/7 online.",
+          sw: "Saa za kufungua:\n• Jumatatu – Ijumaa: 08:00 – 20:00\n• Jumamosi: 09:00 – 16:00\n• Jumapili: Imefungwa\n\nMaktaba ya kidijitali na Msaidizi wa Masomo wa AI vinapatikana mtandaoni saa 24." },
+        { k: ["borrow","loan","issue","return","kukopa","mkopo","kurudisha"],
+          en: "To borrow: 1) find the book in the catalogue; 2) visit the library with your university ID; 3) if it shows 'Available', the front desk can issue it to you.",
+          sw: "Kukopa: 1) tafuta kitabu kwenye orodha; 2) tembelea maktaba na kitambulisho cha chuo; 3) kikiwa 'Kinapatikana', dawati la mbele linaweza kukikopesha." },
+        { k: ["catalogue","catalog","search","find","book","books","orodha","tafuta","kitabu","vitabu"],
+          en: "Search the full catalogue from the big search bar on the homepage, or from the results page with filters by category, availability, and sort.",
+          sw: "Tafuta orodha kamili kwenye upau wa utafutaji wa ukurasa wa nyumbani, au kwenye ukurasa wa matokeo kwa vichujio vya kundi, upataji, na kupanga." },
+        { k: ["ai","assistant","study","summar","explain","revision","msaidizi","masomo","muhtasari"],
+          en: "The AI Study Assistant can summarise a chapter, explain concepts, generate revision questions, and translate to Kiswahili. Open 'Study with AI' from the menu.",
+          sw: "Msaidizi wa Masomo wa AI anaweza kufanya muhtasari wa sura, kueleza dhana, kutengeneza maswali ya marudio, na kutafsiri kwa Kiswahili. Fungua 'Soma na AI' kutoka kwenye menyu." },
+        { k: ["upload","pdf","file","document","pakia","faili","hati"],
+          en: "On the Study with AI page, use the 'Upload a document' tab. PDF, TXT, MD and CSV up to 10 MB are supported.",
+          sw: "Kwenye ukurasa wa Soma na AI, tumia kichupo cha 'Pakia hati'. PDF, TXT, MD na CSV hadi 10 MB vinakubaliwa." },
+        { k: ["contact","email","phone","reach","wasiliana","barua","simu"],
+          en: "Email: library@zu.ac.tz\nStudy support: study@zu.ac.tz\nPhone: +255 774 000 000\n\nOr use the Contact page on this site.",
+          sw: "Barua pepe: library@zu.ac.tz\nMsaada wa masomo: study@zu.ac.tz\nSimu: +255 774 000 000\n\nAu tumia ukurasa wa Mawasiliano." },
+        { k: ["where","location","address","mahali","wapi","anwani","campus"],
+          en: "The library is at Zanzibar University, Tunguu, Zanzibar, Tanzania.",
+          sw: "Maktaba iko Chuo Kikuu cha Zanzibar, Tunguu, Zanzibar, Tanzania." },
+        { k: ["account","sign up","sign in","register","member","akaunti","sajili","mwanachama"],
+          en: "You don't need an account to search or use the AI Study Assistant. To borrow books, visit the library with your university ID.",
+          sw: "Huhitaji akaunti kutafuta au kutumia Msaidizi wa Masomo wa AI. Kukopa vitabu, tembelea maktaba na kitambulisho cha chuo." },
+        { k: ["admin","staff","msimamizi","wafanyakazi"],
+          en: "Admin access is for library staff only. Open the site menu → Admin at the bottom.",
+          sw: "Ufikiaji wa msimamizi ni wa wafanyakazi wa maktaba pekee. Fungua menyu ya tovuti → Msimamizi chini." },
+        { k: ["thank","thanks","asante","shukrani"],
+          en: "You're welcome! Ask anything else.",
+          sw: "Karibu! Uliza kitu kingine chochote." }
+      ];
+
+      function findAnswer(text) {
+        var q = String(text || "").toLowerCase();
+        var best = null, bestScore = 0;
+        for (var i = 0; i < KB.length; i++) {
+          var s = 0;
+          for (var j = 0; j < KB[i].k.length; j++) {
+            if (q.indexOf(KB[i].k[j]) !== -1) s += KB[i].k[j].length;
+          }
+          if (s > bestScore) { bestScore = s; best = KB[i]; }
+        }
+        return bestScore >= 2 ? best : null;
+      }
+
+      var launcher = document.getElementById("cbLauncher");
+      var panel = document.getElementById("cbPanel");
+      var body = document.getElementById("cbBody");
+      var form = document.getElementById("cbForm");
+      var input = document.getElementById("cbInput");
+      var sendBtn = document.getElementById("cbSend");
+      var delBtn = document.getElementById("cbDel");
+
+      if (!launcher || !panel || !body || !form || !input || !sendBtn || !delBtn) {
+        console.warn("[chatbot] elements missing");
+        return;
+      }
+
+      var greeted = false;
+
+      function addMsg(role, text) {
+        var wrap = document.createElement("div");
+        wrap.className = "cb-msg cb-msg--" + role;
+        var av = document.createElement("div");
+        av.className = "cb-msg__avatar";
+        if (role === "bot") {
+          var img = document.createElement("img");
+          img.src = "../../assets/logo.png";
+          img.alt = "";
+          img.onerror = function () { av.textContent = "AI"; };
+          av.appendChild(img);
+        } else {
+          av.textContent = "You";
+        }
+        var bubble = document.createElement("div");
+        bubble.className = "cb-msg__bubble";
+        bubble.textContent = text;
+        wrap.appendChild(av);
+        wrap.appendChild(bubble);
+        body.appendChild(wrap);
+        body.scrollTop = body.scrollHeight;
+      }
+
+      function addTyping() {
+        var wrap = document.createElement("div");
+        wrap.className = "cb-msg cb-msg--bot";
+        wrap.innerHTML =
+          '<div class="cb-msg__avatar" style="background:#E4F3EA;color:#0F6B3E;">AI</div>' +
+          '<div class="cb-msg__bubble"><span class="cb-typing"><span></span><span></span><span></span></span></div>';
+        body.appendChild(wrap);
+        body.scrollTop = body.scrollHeight;
+        return wrap;
+      }
+
+      function greet() {
+        if (greeted) return;
+        greeted = true;
+        addMsg("bot", txt(
+          "Hi! I'm the library assistant. Ask me about opening hours, borrowing, finding books, the AI Study Assistant, or contacting the library.",
+          "Habari! Mimi ni msaidizi wa maktaba. Niulize kuhusu saa za kufungua, ukopaji, kutafuta vitabu, Msaidizi wa Masomo wa AI, au kuwasiliana na maktaba."
+        ));
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var text = (input.value || "").trim();
+        if (!text) return;
+        addMsg("user", text);
+        input.value = "";
+        sendBtn.classList.remove("is-active");
+        var typing = addTyping();
+        setTimeout(function () {
+          if (typing.parentNode) typing.parentNode.removeChild(typing);
+          var entry = findAnswer(text);
+          var reply = entry
+            ? (getLang() === "sw" ? entry.sw : entry.en)
+            : txt(
+                "Sorry, I'm not sure about that. Try asking about opening hours, borrowing, finding a book, the AI Study Assistant, or contact.",
+                "Samahani, sikuwa na uhakika. Jaribu kuuliza kuhusu saa za kufungua, ukopaji, kutafuta kitabu, Msaidizi wa Masomo wa AI, au mawasiliano."
+              );
+          addMsg("bot", reply);
+        }, 500);
+      });
+
+      input.addEventListener("input", function () {
+        sendBtn.classList.toggle("is-active", !!input.value.trim());
+      });
+
+      /* DELETE CHAT FEATURE */
+      delBtn.addEventListener("click", function () {
+        var ok = confirm(txt("Clear the chat history?", "Futa historia ya mazungumzo?"));
+        if (!ok) return;
+        body.innerHTML = "";
+        greeted = false;
+        greet();
+      });
+
+      /* Greet on first open */
+      var observer = new MutationObserver(function () {
+        if (panel.style.display === "flex") greet();
+      });
+      observer.observe(panel, { attributes: true, attributeFilter: ["style"] });
+    })();
+  </script>
 </body>
 </html>

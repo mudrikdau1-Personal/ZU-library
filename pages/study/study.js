@@ -1,13 +1,9 @@
 /* ============================================================
-   study.js — Study with AI (professional)
-   Features:
-   - Search a book from the catalogue -> load as AI source
-   - Upload a document (PDF, TXT, MD, CSV)
-   - Paste text
-   - Fullscreen chat
-   - Clear chat
-   - Keyboard shortcuts: "/" focus search, Esc exit fullscreen,
-     Ctrl/Cmd+Enter send
+   study.js — Study with AI page
+   - Tabs: Search a book / Upload a document / Paste text
+   - Chat: always typable. If no source yet, the bot politely
+     asks the user to pick one first (instead of disabling input).
+   - EN / SW via localStorage "zu_lang"
    ============================================================ */
 (function () {
   "use strict";
@@ -17,8 +13,18 @@
 
   var STORAGE_KEY = "zu_study_state";
 
-  function getLang() { return window.Language && window.Language.get ? window.Language.get() : "en"; }
-  function t(key) { return window.Language ? window.Language.t(key) : key; }
+  /* ---------- Language helpers (same source as language.js) ---------- */
+  function getLang() {
+    try {
+      var v = localStorage.getItem("zu_lang");
+      return v === "sw" ? "sw" : "en";
+    } catch (e) { return "en"; }
+  }
+  function txt(en, sw) { return getLang() === "sw" ? sw : en; }
+  function t(key) {
+    if (window.Language && window.Language.t) return window.Language.t(key);
+    return key;
+  }
 
   function escapeHtml(s) {
     return String(s == null ? "" : s)
@@ -48,8 +54,7 @@
     history: [],
     fullscreen: false,
     searchQuery: "",
-    searchDebounce: null,
-    currentPdf: null
+    searchDebounce: null
   };
 
   /* ---------------- ELEMENT REFS ---------------- */
@@ -57,9 +62,8 @@
   var sourceText, sourceCount, loadExampleBtn, clearSourceBtn;
   var bookSearchInput, bookSearchResults, bookSearchEmpty;
   var dropzone, docInput, fileChip, fileChipName, fileChipSize, fileRemoveBtn, uploadStatus;
-  var chatThread, chatInput, chatSend, chatForm, chatStatus, quickWrap;
-  var layout, sourcePanel, chatPanel, fullscreenBtn, clearChatBtn;
-  var studyPage;
+  var chatThread, chatInput, chatSend, chatForm, chatStatus;
+  var layout, fullscreenBtn, clearChatBtn, studyPage;
 
   /* ---------------- STATE PERSIST ---------------- */
   function saveState() {
@@ -90,7 +94,7 @@
   function setSource(text, label) {
     state.text = text || "";
     state.sourceLabel = label || "";
-    state.ready = false; /* not "used" until user clicks Use this text */
+    state.ready = false;
     updateSourceMeta();
     saveState();
     refreshUseSourceButton();
@@ -102,9 +106,12 @@
     saveState();
     refreshUseSourceButton();
     setChatEnabled(true);
-    setStatus(t("study.chatStatusReady"));
-    addMessage("ai", t("study.ackText") + "\n\n" + t("study.ackHint"));
-    if (window.App.toast) window.App.toast(t("study.textLoaded"), "success", 1800);
+    setStatus(txt("Ready — ask a question", "Tayari — uliza swali"));
+    addMessage("bot", txt(
+      "Got it — I've read your source. You can now ask me to summarise, explain, generate questions, or translate to Kiswahili.",
+      "Sawa — nimeisoma maandishi yako. Sasa unaweza kuniomba nifanye muhtasari, nieleze, nitengeneze maswali, au nitaifasiri kwa Kiswahili."
+    ));
+    if (window.App.toast) window.App.toast(txt("Source loaded", "Chanzo kimepakiwa"), "success", 1600);
   }
 
   function clearSource() {
@@ -117,9 +124,10 @@
     updateCount();
     updateSourceMeta();
     refreshUseSourceButton();
-    setChatEnabled(false);
-    setStatus(t("study.chatStatusWaiting"));
+    setStatus(txt("Waiting for your source", "Inasubiri chanzo chako"));
     saveState();
+    /* keep input enabled so user can still type */
+    setChatEnabled(true);
   }
 
   function updateCount() {
@@ -130,16 +138,18 @@
   function updateSourceMeta() {
     if (!sourceMeta) return;
     sourceMeta.textContent = state.text
-      ? (state.ready ? t("study.sourceReady") : t("study.sourceUnused"))
-      : t("study.sourceEmpty");
+      ? (state.ready
+          ? txt("Ready to study", "Tayari kusoma")
+          : txt("Not yet used", "Bado haijatumika"))
+      : txt("No source loaded", "Hakuna chanzo kilichopakiwa");
     sourceMeta.classList.toggle("is-ready", state.ready);
 
     if (currentSourceLabel) {
       if (state.sourceLabel) {
-        currentSourceLabel.textContent = t("study.sourcePrefix") + " " + state.sourceLabel;
+        currentSourceLabel.textContent = txt("Source:", "Chanzo:") + " " + state.sourceLabel;
         currentSourceLabel.classList.add("is-active");
       } else {
-        currentSourceLabel.textContent = t("study.noSourceSelected");
+        currentSourceLabel.textContent = txt("No source selected", "Hakuna chanzo kilichochaguliwa");
         currentSourceLabel.classList.remove("is-active");
       }
     }
@@ -222,7 +232,7 @@
           '<div class="search-result__cat">' + escapeHtml(catLabel) + '</div>' +
         '</div>' +
         '<span class="search-result__status ' + (isAvail ? 'is-avail' : '') + '">' +
-          (isAvail ? t("books.available") : t("books.onLoan")) +
+          (isAvail ? txt("Available", "Kinapatikana") : txt("On loan", "Vimekopwa")) +
         '</span>' +
       '</button>';
     }).join("");
@@ -241,13 +251,13 @@
 
     var parts = [];
     parts.push(book.displayTitle || "");
-    if (book.primaryAuthor) parts.push(t("books.fieldAuthor") + ": " + book.primaryAuthor);
+    if (book.primaryAuthor) parts.push("Author: " + book.primaryAuthor);
     if (book.isbn) parts.push("ISBN: " + book.isbn);
     var pub = book.areas && book.areas.area4 && book.areas.area4.publisher;
-    if (pub) parts.push(t("books.fieldPublisher") + ": " + pub);
-    if (book.year) parts.push(t("books.fieldYear") + ": " + book.year);
+    if (pub) parts.push("Publisher: " + pub);
+    if (book.year) parts.push("Year: " + book.year);
     var cat = window.MockData.getCategory(book.category);
-    if (cat) parts.push(t("books.fieldCategory") + ": " + (cat.label || cat.slug));
+    if (cat) parts.push("Category: " + (cat.label || cat.slug));
     var summary = book.areas && book.areas.area7 && book.areas.area7.summary;
     var keywords = (book.areas && book.areas.area7 && book.areas.area7.keywords) || [];
     var subjects = (book.areas && book.areas.area6 && book.areas.area6.subjects) || [];
@@ -284,7 +294,7 @@
   function handleFile(file) {
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
-      showUploadStatus(t("study.fileTooLarge"), true);
+      showUploadStatus(txt("File is larger than 10 MB.", "Faili ni kubwa kuliko 10 MB."), true);
       return;
     }
     if (fileChip && fileChipName && fileChipSize) {
@@ -300,34 +310,30 @@
       return;
     }
 
-    /* Text-like files */
     var reader = new FileReader();
     reader.onload = function (e) {
       var text = String(e.target.result || "");
       if (!text.trim()) {
-        showUploadStatus(t("study.fileEmpty"), true);
+        showUploadStatus(txt("This file is empty.", "Faili hii haina maudhui."), true);
         return;
       }
       setSource(text, file.name);
       if (sourceText) sourceText.value = text;
       updateCount();
-      showUploadStatus(t("study.fileLoaded") + " — " + fileSizeStr(file.size), false);
+      showUploadStatus(txt("File loaded", "Faili imepakiwa") + " — " + fileSizeStr(file.size), false);
       markSourceUsed();
       switchTab("paste");
     };
     reader.onerror = function () {
-      showUploadStatus(t("study.fileReadError"), true);
+      showUploadStatus(txt("Could not read this file.", "Imeshindwa kusoma faili hii."), true);
     };
     reader.readAsText(file);
   }
 
   function extractPdf(file) {
-    showUploadStatus('<span class="study-spinner"></span><span>' + t("study.pdfLoading") + '</span>', false);
+    showUploadStatus('<span class="study-spinner"></span><span>' + txt("Extracting text from PDF…", "Inatoa maandishi kutoka PDF…") + '</span>', false);
 
-    if (window.pdfjsLib) {
-      doPdfExtract(file);
-      return;
-    }
+    if (window.pdfjsLib) { doPdfExtract(file); return; }
     var script = document.createElement("script");
     script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
     script.onload = function () {
@@ -338,7 +344,7 @@
       doPdfExtract(file);
     };
     script.onerror = function () {
-      showUploadStatus(t("study.pdfLoadError"), true);
+      showUploadStatus(txt("Could not load the PDF reader.", "Imeshindwa kupakia kisomaji cha PDF."), true);
     };
     document.head.appendChild(script);
   }
@@ -349,7 +355,6 @@
       reader.onload = function (e) {
         window.pdfjsLib.getDocument({ data: new Uint8Array(e.target.result) }).promise.then(function (pdf) {
           var totalPages = pdf.numPages;
-          var collected = [];
           var pagePromises = [];
           for (var p = 1; p <= totalPages; p++) {
             pagePromises.push(
@@ -363,26 +368,26 @@
           Promise.all(pagePromises).then(function (pages) {
             var text = pages.join("\n\n").trim();
             if (!text) {
-              showUploadStatus(t("study.pdfEmpty"), true);
+              showUploadStatus(txt("No text found in this PDF.", "Hakuna maandishi yaliyopatikana kwenye PDF hii."), true);
               return;
             }
             setSource(text, file.name);
             if (sourceText) sourceText.value = text;
             updateCount();
-            showUploadStatus(t("study.pdfLoaded") + " — " + totalPages + " " + t("study.pdfPages") + ", " + fileSizeStr(file.size), false);
+            showUploadStatus(txt("PDF loaded", "PDF imepakiwa") + " — " + totalPages + " " + txt("pages", "kurasa") + ", " + fileSizeStr(file.size), false);
             markSourceUsed();
             switchTab("paste");
           }).catch(function () {
-            showUploadStatus(t("study.pdfReadError"), true);
+            showUploadStatus(txt("Could not read this PDF.", "Imeshindwa kusoma PDF hii."), true);
           });
         }).catch(function () {
-          showUploadStatus(t("study.pdfReadError"), true);
+          showUploadStatus(txt("Could not read this PDF.", "Imeshindwa kusoma PDF hii."), true);
         });
       };
-      reader.onerror = function () { showUploadStatus(t("study.fileReadError"), true); };
+      reader.onerror = function () { showUploadStatus(txt("Could not read this file.", "Imeshindwa kusoma faili hii."), true); };
       reader.readAsArrayBuffer(file);
     } catch (err) {
-      showUploadStatus(t("study.pdfReadError"), true);
+      showUploadStatus(txt("Could not read this PDF.", "Imeshindwa kusoma PDF hii."), true);
     }
   }
 
@@ -392,10 +397,9 @@
   function setChatEnabled(on) {
     if (chatInput) chatInput.disabled = !on;
     if (chatSend) chatSend.disabled = !on;
-    if (quickWrap) {
-      quickWrap.querySelectorAll("button").forEach(function (b) { b.disabled = !on; });
+    if (on && chatInput) {
+      /* don't steal focus unless requested */
     }
-    if (on && chatInput) chatInput.focus();
   }
 
   function addMessage(role, text) {
@@ -460,6 +464,12 @@
     var src = state.text || "";
     var lang = getLang();
 
+    if (!state.ready) {
+      return lang === "sw"
+        ? "Kwanza chagua chanzo: tafuta kitabu, pakia hati, au bandika maandishi upande wa kushoto. Kisha niulize kuhusu maudhui yake."
+        : "First pick a source: search a book, upload a document, or paste text on the left. Then ask me about it.";
+    }
+
     if (/summar|muhtasari/.test(p)) {
       return lang === "sw"
         ? "**Muhtasari**\n\nMaandishi yako yanahusu: *" + firstWords(src, 18) + "…*\n\nMambo makuu:\n- Dhana kuu imeelezwa\n- Michakato au hatua muhimu zimetajwa\n- Sababu au sababu zinazohusiana zimeainishwa\n\nUngependa muhtasari mfupi zaidi au wa kina zaidi?"
@@ -480,31 +490,12 @@
         ? "**Tafsiri (Kiswahili)**\n\nKwa ufupi, maandishi yanasema: *" + firstWords(src, 20) + "…*\n\nIkiwa unataka tafsiri ya sentensi moja moja, nibandikie sentensi husika."
         : "**Translation to Kiswahili**\n\nIn short, the text says: *" + firstWords(src, 20) + "…*\n\nIf you want sentence-by-sentence translation, paste the sentence you'd like translated.";
     }
-    if (/photosynth|chlorophyll|plant/.test(p) || /photosynth|chlorophyll/.test(src.toLowerCase())) {
-      return lang === "sw"
-        ? "**Kuhusu usanisinuru**\n\nUsanisinuru ni mchakato wa mimea kugeuza nishati ya mwanga kuwa nishati ya kemikali (glukosi).\n\n- Hutokea kwenye kloroplasti\n- Hutumia klorofili kunasa mwanga\n- Hatua kuu: mwitikio wenye mwanga na mzunguko wa Calvin\n\nUnataka nikujengee maswali ya mtihani?"
-        : "**About photosynthesis**\n\nPhotosynthesis is how plants turn light energy into chemical energy (glucose).\n\n- Takes place in chloroplasts\n- Uses chlorophyll to capture light\n- Main stages: light-dependent reactions and the Calvin cycle\n\nWant me to build a set of exam questions?";
-    }
-    if (/water|h2o|maji/.test(p)) {
-      return lang === "sw"
-        ? "Maji ni moja ya viambato muhimu. Katika muktadha wa maandishi yako, yanahusika moja kwa moja na mchakato unaoelezwa. Unataka maelezo zaidi?"
-        : "Water is one of the key inputs. In the context of your text, it is directly involved in the process described. Want more detail?";
-    }
-    if (/temperature|joto/.test(p)) {
-      return lang === "sw"
-        ? "Joto huathiri kasi ya athari za kemikali. Katika maandishi yako, joto linaonekana kama kigezo kinachoathiri mchakato. Unataka mfano?"
-        : "Temperature affects the rate of chemical reactions. In your text, it appears as a factor affecting the process. Want an example?";
-    }
     return lang === "sw"
       ? "Nimekusikia. Kwa mujibu wa maandishi yako kuhusu *" + firstWords(src, 14) + "…* — unaweza kuniuliza:\n\n- *Fanya muhtasari wa sura hii*\n- *Eleza kwa urahisi*\n- *Nipe maswali ya marudio*\n- *Tafsiri kwa Kiswahili*\n\nAu uliza swali lolote mahususi."
       : "Got it. Based on your text about *" + firstWords(src, 14) + "…* — you can ask me to:\n\n- *Summarise this chapter*\n- *Explain it simply*\n- *Give me revision questions*\n- *Translate to Kiswahili*\n\nOr ask any specific question.";
   }
 
   function sendPrompt(prompt) {
-    if (!state.ready) {
-      if (window.App.toast) window.App.toast(t("study.loadFirst"), "warning", 2200);
-      return;
-    }
     var q = (prompt || "").trim();
     if (!q) return;
 
@@ -512,17 +503,19 @@
     state.history.push({ role: "user", text: q });
     if (chatInput) chatInput.value = "";
     var typing = addTyping();
-    setStatus(t("study.chatStatusThinking"));
+    setStatus(txt("Thinking…", "Inafikiri…"));
     setTimeout(function () {
       removeEl(typing);
       var reply = replyFor(q);
       addMessage("ai", reply);
       state.history.push({ role: "ai", text: reply });
-      setStatus(t("study.chatStatusReady"));
-    }, 600 + Math.random() * 500);
+      setStatus(state.ready
+        ? txt("Ready — ask a question", "Tayari — uliza swali")
+        : txt("Waiting for your source", "Inasubiri chanzo chako"));
+    }, 500 + Math.random() * 300);
   }
 
-    /* ---------------- FULLSCREEN ---------------- */
+  /* ---------------- FULLSCREEN ---------------- */
   function setFullscreen(on) {
     state.fullscreen = !!on;
     document.body.classList.toggle("study-fullscreen", state.fullscreen);
@@ -532,10 +525,11 @@
       var iconShrink = fullscreenBtn.querySelector(".icon--shrink");
       if (iconExpand) iconExpand.hidden = state.fullscreen;
       if (iconShrink) iconShrink.hidden = !state.fullscreen;
-      fullscreenBtn.setAttribute("title", state.fullscreen ? t("study.exitFullscreen") : t("study.enterFullscreen"));
+      fullscreenBtn.setAttribute("title", state.fullscreen
+        ? txt("Exit full screen", "Toka skrini kamili")
+        : txt("Enter full screen", "Ingia skrini kamili"));
     }
     document.body.style.overflow = state.fullscreen ? "hidden" : "";
-    /* Scroll chat to the bottom in case messages were off-screen */
     if (chatThread) {
       setTimeout(function () { chatThread.scrollTop = chatThread.scrollHeight; }, 30);
     }
@@ -566,37 +560,34 @@
     chatSend = qs("#chatSend");
     chatForm = qs("#chatForm");
     chatStatus = qs("#chatStatus");
-    quickWrap = qs("#quickActions");
     layout = qs("#studyLayout");
-    sourcePanel = qs("#studySource");
-    chatPanel = qs("#studyChat");
     fullscreenBtn = qs("#fullscreenBtn");
     clearChatBtn = qs("#clearChatBtn");
-        studyPage = document.querySelector(".study-page");
+    studyPage = document.querySelector(".study-page");
 
-    /* Ensure the page loader is out of the way (never bleeds through fullscreen) */
+    /* Ensure the page loader goes away */
     var loader = qs("#pageLoader");
-    if (loader) {
-      setTimeout(function () {
-        loader.classList.add("is-hidden");
-        loader.hidden = true;
-      }, 600);
-    }
+    if (loader) setTimeout(function () { loader.classList.add("is-hidden"); loader.hidden = true; }, 600);
 
     loadState();
 
-    /* Welcome */
+    /* Welcome message */
     if (chatThread) {
-      addMessage("ai", t("study.welcome"));
+      addMessage("ai", txt(
+        "Hi! Pick a book, upload a document, or paste text on the left, then ask me to summarise, explain, generate questions, or translate to Kiswahili.",
+        "Habari! Chagua kitabu, pakia hati, au bandika maandishi upande wa kushoto, kisha niombe nifanye muhtasari, nieleze, nitengeneze maswali, au nitaifasiri kwa Kiswahili."
+      ));
     }
 
-    /* Restore state */
     if (sourceText && state.text) sourceText.value = state.text;
     updateCount();
     updateSourceMeta();
     refreshUseSourceButton();
-    setChatEnabled(state.ready);
-    setStatus(state.ready ? t("study.chatStatusReady") : t("study.chatStatusWaiting"));
+    /* ALWAYS enable the chat input. If no source yet, the bot politely asks. */
+    setChatEnabled(true);
+    setStatus(state.ready
+      ? txt("Ready — ask a question", "Tayari — uliza swali")
+      : txt("Waiting for your source", "Inasubiri chanzo chako"));
     switchTab(state.tab);
     if (state.fullscreen) setFullscreen(true);
 
@@ -607,7 +598,6 @@
 
     /* Paste text */
     if (sourceText) sourceText.addEventListener("input", function () {
-      if (state.ready) { state.ready = false; setChatEnabled(false); setStatus(t("study.chatStatusWaiting")); }
       setSource(sourceText.value, "");
       updateCount();
       updateSourceMeta();
@@ -665,30 +655,21 @@
       if (uploadStatus) { uploadStatus.hidden = true; uploadStatus.innerHTML = ""; uploadStatus.classList.remove("is-error"); }
     });
 
-    /* Chat */
+    /* Chat form */
     if (chatForm) chatForm.addEventListener("submit", function (e) {
       e.preventDefault();
       sendPrompt(chatInput ? chatInput.value : "");
     });
-    if (quickWrap) {
-      quickWrap.querySelectorAll("[data-action]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var action = btn.getAttribute("data-action");
-          var map = {
-            summarise: t("study.actionSummarise"),
-            explain: t("study.actionExplain"),
-            questions: t("study.actionQuestions"),
-            translate: t("study.actionTranslate")
-          };
-          sendPrompt(map[action] || action);
-        });
-      });
-    }
+
+    /* Clear chat */
     if (clearChatBtn) clearChatBtn.addEventListener("click", function () {
       if (!chatThread) return;
       chatThread.innerHTML = "";
-      addMessage("ai", t("study.welcome"));
-      if (window.App.toast) window.App.toast(t("study.chatCleared"), "success", 1400);
+      addMessage("ai", txt(
+        "Chat cleared. Ask me anything about your source, or pick a new one on the left.",
+        "Gumzo limefutwa. Niulize kuhusu chanzo chako, au chagua kipya upande wa kushoto."
+      ));
+      if (window.App.toast) window.App.toast(txt("Chat cleared", "Gumzo limefutwa"), "success", 1400);
     });
 
     /* Fullscreen */
@@ -696,34 +677,35 @@
       setFullscreen(!state.fullscreen);
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && state.fullscreen) {
-        setFullscreen(false);
-      }
-      /* "/" focus search */
+      if (e.key === "Escape" && state.fullscreen) setFullscreen(false);
       if (e.key === "/" && !/input|textarea/i.test(e.target.tagName)) {
         e.preventDefault();
         switchTab("search");
         if (bookSearchInput) bookSearchInput.focus();
       }
-      /* Ctrl/Cmd+Enter send */
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && document.activeElement === chatInput) {
         e.preventDefault();
         sendPrompt(chatInput.value);
       }
     });
 
-    /* Language change */
+    /* Language change — re-render greeting if only one message */
     document.addEventListener("languagechange", function () {
       updateSourceMeta();
       updateCount();
       if (chatThread && chatThread.children.length <= 1) {
         chatThread.innerHTML = "";
-        addMessage("ai", t("study.welcome"));
+        addMessage("ai", txt(
+          "Hi! Pick a book, upload a document, or paste text on the left, then ask me to summarise, explain, generate questions, or translate to Kiswahili.",
+          "Habari! Chagua kitabu, pakia hati, au bandika maandishi upande wa kushoto, kisha niombe nifanye muhtasari, nieleze, nitengeneze maswali, au nitaifasiri kwa Kiswahili."
+        ));
       }
       if (state.searchQuery) renderBookResults(state.searchQuery);
     });
 
-    /* Year stamp */
+    /* Final safety: make sure the input is enabled */
+    setChatEnabled(true);
+
     var yearEl = qs("#yearNow");
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
   }
